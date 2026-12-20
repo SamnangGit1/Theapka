@@ -299,7 +299,7 @@ footer{text-align:center;padding:40px 20px;border-top:1px solid rgba(201,169,110
 
 <div id="videoIntro" aria-label="Pre-wedding video">
   <video id="preweddingVideo" controls playsinline preload="auto" onended="finishVideo()">
-    <source src="image/IMG_2006.MP4" type="video/mp4">
+    <source src="image/wedding-video.mp4" type="video/mp4">
     Your browser does not support video playback.
   </video>
   <div id="videoActions">
@@ -652,9 +652,15 @@ function openDoor(){
     setTimeout(openVideo,4000)
   ];
 }
+var videoBad=false;
+$('preweddingVideo').addEventListener('error',function(){
+  videoBad=true;
+  if($('videoIntro').classList.contains('active'))finishVideo();
+},true);
 function openVideo(){
   introTimers.forEach(clearTimeout);
   var intro=$('videoIntro'),video=$('preweddingVideo');if(intro.classList.contains('active'))return;
+  if(videoBad){finishVideo();return}
   intro.classList.add('active');
   video.play().catch(function(e){console.error('Video playback error',e)});
 }
