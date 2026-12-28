@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wedding Invite">
+<title>Wedding Invitation Manager — មិនា &amp; ស្រីនិត</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Khmer:wght@400;600;700&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#faf6ef;
+  --card:#ffffff;
+  --ink:#3d2c1e;
+  --muted:#7c6552;
+  --gold:#b08b4f;
+  --gold-soft:#efe5d3;
+  --border:#e6d8c3;
+  --danger:#a94442;
+  --kh:'Noto Serif Khmer',serif;
+  --en:'Cormorant Garamond',serif;
+  --cz:'Cinzel',serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#fffdf9 0%,var(--bg) 60%,#f3eadb 100%);
+  color:var(--ink);
+  font-family:var(--en),var(--kh),sans-serif;
+  min-height:100vh;
+  padding:28px 16px 60px;
+}
+.wrap{max-width:960px;margin:0 auto}
+header{text-align:center;margin-bottom:28px}
+.eyebrow{
+  font-family:var(--cz);
+  font-size:12px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+h1{
+  margin:8px 0 6px;
+  font-size:clamp(28px,4vw,40px);
+  font-weight:600;
+}
+.sub{color:var(--muted);font-size:18px;margin:0}
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 10px 30px rgba(61,44,30,.06);
+  margin-bottom:22px;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:12px;
+  align-items:end;
+}
+@media (max-width:720px){
+  .form-grid{grid-template-columns:1fr}
+}
+label{
+  display:block;
+  font-size:15px;
+  font-weight:600;
+  margin-bottom:6px;
+  color:var(--ink);
+}
+input{
+  width:100%;
+  padding:11px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:16px;
+  font-family:var(--kh),var(--en),sans-serif;
+  background:#fffdfa;
+  color:var(--ink);
+}
+input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,139,79,.15)}
+.btn{
+  border:none;
+  border-radius:10px;
+  padding:12px 18px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .12s ease,opacity .15s ease,background .15s ease;
+  font-family:var(--cz),var(--kh),sans-serif;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--gold);color:#fff}
+.btn-primary:hover{opacity:.92}
+.btn-outline{background:#fff;color:var(--ink);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--gold-soft)}
+.btn-danger{background:#fff;color:var(--danger);border:1px solid #ecd0cf}
+.btn-danger:hover{background:#fdf2f2}
+.status{
+  margin-top:12px;
+  font-size:15px;
+  color:var(--muted);
+}
+.status.err{color:var(--danger)}
+.list-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:14px;
+}
+.list-head h2{margin:0;font-size:24px}
+.search-box{max-width:260px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  gap:16px;
+}
+.invite-item{
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  background:#fffdfa;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:10px;
+}
+.guest-title{
+  font-family:var(--kh),var(--en),serif;
+  font-size:21px;
+  font-weight:700;
+  color:var(--ink);
+  word-break:break-word;
+}
+.guest-note{
+  font-size:14px;
+  color:var(--muted);
+  min-height:18px;
+}
+.qr-wrap{
+  background:#fff;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.qr-wrap canvas{display:block;width:160px;height:160px}
+.link-preview{
+  width:100%;
+  font-size:12px;
+  color:var(--muted);
+  background:#f7f1e6;
+  padding:7px 10px;
+  border-radius:8px;
+  word-break:break-all;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  width:100%;
+}
+.actions .btn{padding:8px 11px;font-size:13px}
+.empty{
+  text-align:center;
+  padding:28px;
+  color:var(--muted);
+  font-size:17px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Wedding Invitation Manager</div>
+    <h1>មិនា &amp; ស្រីនិត — Guest Invitations</h1>
+    <p class="sub">Add a guest to save in Supabase and generate their personal invitation link &amp; QR code.</p>
+  </header>
+
+  <section class="card">
+    <form id="inviteForm" class="form-grid">
+      <div>
+        <label for="guestNameInput">Guest Name (ឈ្មោះភ្ញៀវ)</label>
+        <input id="guestNameInput" type="text" placeholder="e.g. លោក សុខា និងភរិយា / Sokha &amp; Family" maxlength="100" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="submitBtn">Create Invite &amp; QR</button>
+    </form>
+    <div id="statusMsg" class="status"></div>
+  </section>
+
+  <section class="card">
+    <div class="list-head">
+      <h2>Invited Guests (<span id="guestCount">0</span>)</h2>
+      <input id="searchInput" class="search-box" type="search" placeholder="Search guest name...">
+    </div>
+    <div id="inviteList" class="grid">
+      <div class="empty">Loading invitations...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://pipudmsgubulvbhtzmdc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3fMyT0id96daJmjWxKzPAg_5eTX-l3m';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const inviteForm = document.getElementById('inviteForm');
+const guestNameInput = document.getElementById('guestNameInput');
+const submitBtn = document.getElementById('submitBtn');
+const statusMsg = document.getElementById('statusMsg');
+const inviteList = document.getElementById('inviteList');
+const guestCount = document.getElementById('guestCount');
+const searchInput = document.getElementById('searchInput');
+
+let allInvites = [];
+
+function setStatus(text, isError = false) {
+  statusMsg.textContent = text;
+  statusMsg.className = isError ? 'status err' : 'status';
+}
+
+function getInviteUrl(row) {
+  return `${window.location.origin}/?i=${row.id}`;
+}
+
+function drawQrCanvas(canvas, text) {
+  try {
+    new QRious({
+      element: canvas,
+      value: text,
+      size: 240,
+      foreground: '#4a3728',
+      background: '#ffffff',
+      level: 'M'
+    });
+  } catch (err) {
+    console.error('QR generation failed:', err);
+  }
+}
+
+function renderInvites() {
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = q
+    ? allInvites.filter(item =>
+        (item.name || '').toLowerCase().includes(q)
+      )
+    : allInvites;
+
+  guestCount.textContent = String(allInvites.length);
+
+  if (!filtered.length) {
+    inviteList.innerHTML = '<div class="empty">No invitations found.</div>';
+    return;
+  }
+
+  inviteList.innerHTML = '';
+  filtered.forEach(row => {
+    const inviteUrl = getInviteUrl(row);
+    const card = document.createElement('div');
+    card.className = 'invite-item';
+
+    const title = document.createElement('div');
+    title.className = 'guest-title';
+    title.textContent = row.name;
+
+    const qrWrap = document.createElement('div');
+    qrWrap.className = 'qr-wrap';
+    const canvas = document.createElement('canvas');
+    qrWrap.appendChild(canvas);
+
+    const linkPreview = document.createElement('div');
+    linkPreview.className = 'link-preview';
+    linkPreview.textContent = inviteUrl;
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-outline';
+    copyBtn.textContent = 'Copy Link';
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 1800);
+      } catch {
+        prompt('Copy invitation link:', inviteUrl);
+      }
+    };
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'btn btn-outline';
+    downloadBtn.textContent = 'Save QR';
+    downloadBtn.onclick = () => {
+      const a = document.createElement('a');
+      a.download = `QR_${row.name.replace(/[^a-zA-Z0-9\u1780-\u17FF_-]+/g, '_')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+
+    const openLink = document.createElement('a');
+    openLink.className = 'btn btn-primary';
+    openLink.href = inviteUrl;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener';
+    openLink.textContent = 'Open';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-danger';
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = () => deleteInvite(row.id, row.name);
+
+    actions.append(copyBtn, downloadBtn, openLink, delBtn);
+    card.append(title, qrWrap, linkPreview, actions);
+    inviteList.appendChild(card);
+
+    drawQrCanvas(canvas, inviteUrl);
+  });
+}
+
+async function loadInvites() {
+  const { data, error } = await supabaseClient
+    .from('invitations')
+    .select('id, name, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Failed to load invitations:', error);
+    inviteList.innerHTML = '<div class="empty">Could not load invitations from Supabase. Make sure the <code>invitations</code> table exists.</div>';
+    setStatus(error.message, true);
+    return;
+  }
+
+  allInvites = data || [];
+  renderInvites();
+}
+
+async function deleteInvite(id, name) {
+  if (!confirm(`Delete invitation for "${name}"?`)) return;
+  const { error } = await supabaseClient.from('invitations').delete().eq('id', id);
+  if (error) {
+    setStatus('Delete failed: ' + error.message, true);
+    return;
+  }
+  allInvites = allInvites.filter(item => item.id !== id);
+  renderInvites();
+  setStatus(`Removed invitation for ${name}.`);
+}
+
+inviteForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = guestNameInput.value.trim();
+  if (!name) return;
+
+  submitBtn.disabled = true;
+  setStatus('Saving invitation to Supabase...');
+
+  const { data, error } = await supabaseClient
+    .from('invitations')
+    .insert({ name })
+    .select('id, name, created_at')
+    .single();
+
+  submitBtn.disabled = false;
+
+  if (error) {
+    console.error('Insert error:', error);
+    setStatus('Could not save invitation: ' + error.message, true);
+    return;
+  }
+
+  allInvites.unshift(data);
+  guestNameInput.value = '';
+  renderInvites();
+  setStatus(`Invitation created for "${data.name}" with QR code!`);
+});
+
+searchInput.addEventListener('input', renderInvites);
+loadInvites();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -529,7 +529,20 @@ function togglePbox(){var b=$('pbox'),show=b.style.display!=='block';b.style.dis
 function copyLink(){var b=$('copyBtn'),u=guest?baseUrl()+'?guest='+encodeURIComponent(guest):baseUrl();
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy Link'},2000)}).catch(function(){prompt('Copy this link',u)})}
 drawQR('qrMap',mapUrl);
-setGuest(new URLSearchParams(location.search).get('guest'));
+(function initInvitedGuest(){
+  var params=new URLSearchParams(location.search);
+  var inviteId=params.get('i')||params.get('invite');
+  var guestParam=params.get('guest');
+  if(guestParam)setGuest(guestParam);
+  if(inviteId&&window.supabase){
+    var sb=window.supabase.createClient('https://pipudmsgubulvbhtzmdc.supabase.co','sb_publishable_3fMyT0id96daJmjWxKzPAg_5eTX-l3m');
+    sb.from('invitations').select('name').eq('id',inviteId).single().then(function(res){
+      if(res.data&&res.data.name)setGuest(res.data.name);
+    });
+  }else if(!guestParam){
+    setGuest('');
+  }
+})();
 
 /* Khmer / English switch. Originals are stored, so switching back always restores the exact English text. */
 var TR={
